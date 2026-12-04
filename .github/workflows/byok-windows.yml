@@ -52,6 +52,23 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Copy-Item src-tauri/target/release/hackerai-desktop.exe src-tauri/target/release/HackerAI-BYOK.exe
           Get-FileHash src-tauri/target/release/HackerAI-BYOK.exe -Algorithm SHA256 | Format-List
+      - name: Smoke launch the actual portable Windows EXE
+        shell: pwsh
+        run: |
+          $byokExecutable = (Resolve-Path packages/desktop/src-tauri/target/release/HackerAI-BYOK.exe).Path
+          $byokProcess = Start-Process -FilePath $byokExecutable -PassThru -WindowStyle Hidden
+          try {
+            $byokDeadline = [DateTime]::UtcNow.AddSeconds(30)
+            do {
+              Start-Sleep -Milliseconds 250
+              $byokProcess.Refresh()
+              if ($byokProcess.HasExited) { throw "BYOK exited during startup: $($byokProcess.ExitCode)" }
+            } until ($byokProcess.MainWindowTitle -eq 'HackerAI BYOK' -or [DateTime]::UtcNow -gt $byokDeadline)
+            if ($byokProcess.MainWindowTitle -ne 'HackerAI BYOK') { throw 'BYOK did not create its expected native window' }
+            @{ result = 'PASS'; check = 'native-window-startup'; title = $byokProcess.MainWindowTitle } | ConvertTo-Json
+          } finally {
+            if (!$byokProcess.HasExited) { Stop-Process -Id $byokProcess.Id }
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: HackerAI-BYOK-Windows-x64
