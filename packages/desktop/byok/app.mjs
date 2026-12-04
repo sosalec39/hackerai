@@ -142,6 +142,7 @@ async function submit(event) {
   chat.messages.push({ role: 'user', content: text });
   let body;
   try { body = requestBody(settings, chat.messages); } catch (error) { $('status').textContent = safeError(error); chat.messages.pop(); return; }
+  saveHistory();
   const answer = { role: 'assistant', content: '' }; chat.messages.push(answer);
   $('input').value = ''; attachment = null; $('attachment-label').textContent = ''; $('status').textContent = '';
   running = { id: crypto.randomUUID(), stopped: false }; const run = running;

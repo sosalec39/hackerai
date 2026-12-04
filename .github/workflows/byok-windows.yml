@@ -36,7 +36,6 @@ jobs:
         working-directory: packages/desktop/src-tauri
         shell: pwsh
         env:
-          HACKERAI_TEST_MANIFEST: '1'
           TAURI_CONFIG: '{"build":{"frontendDist":"../byok"},"productName":"HackerAI BYOK","identifier":"local.hackerai.byok"}'
         run: cargo +stable test --locked --features standalone --bin hackerai-desktop standalone::tests -- --test-threads=1
       - name: Build portable EXE and installer
