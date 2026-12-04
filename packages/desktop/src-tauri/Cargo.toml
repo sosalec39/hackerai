@@ -6,6 +6,9 @@ authors = ["HackerAI"]
 edition = "2021"
 rust-version = "1.90"
 
+[features]
+standalone = []
+
 [lib]
 name = "hackerai_desktop_lib"
 crate-type = ["lib", "cdylib", "staticlib"]

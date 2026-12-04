@@ -4,9 +4,15 @@
     windows_subsystem = "windows"
 )]
 
+#[cfg(feature = "standalone")]
+mod standalone;
+
 fn main() {
     // Initialize logging
     env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info")).init();
 
-    hackerai_desktop_lib::run()
+    #[cfg(feature = "standalone")]
+    standalone::run();
+    #[cfg(not(feature = "standalone"))]
+    hackerai_desktop_lib::run();
 }

@@ -1,0 +1,34 @@
+{
+  "productName": "HackerAI BYOK",
+  "version": "0.1.0",
+  "identifier": "local.hackerai.byok",
+  "build": {
+    "beforeBuildCommand": "node scripts/build-byok.cjs",
+    "frontendDist": "../byok",
+    "devUrl": null
+  },
+  "app": {
+    "windows": [{
+      "label": "main", "title": "HackerAI BYOK", "width": 1280, "height": 840,
+      "minWidth": 720, "minHeight": 540, "center": true, "theme": "Dark",
+      "dragDropEnabled": false
+    }],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src ipc: http://ipc.localhost; object-src 'none'; frame-src 'none'; base-uri 'none'",
+      "capabilities": [{
+        "identifier": "byok-local",
+        "description": "Embedded standalone frontend only; no hosted origins",
+        "windows": ["main"],
+        "permissions": ["core:default", "allow-byok-api"]
+      }]
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "createUpdaterArtifacts": false,
+    "shortDescription": "Standalone HackerAI with your own API",
+    "longDescription": "Unofficial personal standalone build of HackerAI Desktop. Uses only the configured OpenAI-compatible API."
+  },
+  "plugins": { "updater": { "active": false, "endpoints": [] } }
+}

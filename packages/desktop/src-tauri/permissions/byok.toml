@@ -1,0 +1,4 @@
+[[permission]]
+identifier = "allow-byok-api"
+description = "Allows the embedded BYOK UI to manage local settings and call its selected API."
+commands.allow = ["byok_load_settings", "byok_save_settings", "byok_models", "byok_chat", "byok_cancel"]

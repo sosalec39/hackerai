@@ -1,0 +1,59 @@
+name: Build BYOK Windows
+on:
+  push:
+    branches: [byok-desktop]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: byok-windows-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Rust
+        run: rustup toolchain install stable --profile minimal
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: packages/desktop/src-tauri -> target
+          shared-key: byok-windows
+      - name: Prepare embedded UI and test response handling
+        run: |
+          node packages/desktop/scripts/build-byok.cjs
+          node --test packages/desktop/byok/api.test.mjs
+      - name: Install isolated Tauri CLI
+        shell: pwsh
+        run: npm install --prefix "$env:RUNNER_TEMP/byok-tools" --no-audit --no-fund @tauri-apps/cli@2.11.2
+      - name: Test native API adapter and Windows key encryption
+        working-directory: packages/desktop/src-tauri
+        shell: pwsh
+        env:
+          HACKERAI_TEST_MANIFEST: '1'
+          TAURI_CONFIG: '{"build":{"frontendDist":"../byok"},"productName":"HackerAI BYOK","identifier":"local.hackerai.byok"}'
+        run: cargo +stable test --locked --features standalone --bin hackerai-desktop standalone::tests -- --test-threads=1
+      - name: Build portable EXE and installer
+        working-directory: packages/desktop
+        shell: pwsh
+        run: |
+          $env:PATH = "$env:USERPROFILE/.cargo/bin;$env:PATH"
+          & "$env:RUNNER_TEMP/byok-tools/node_modules/.bin/tauri.cmd" build --ci --features standalone --bundles nsis --config src-tauri/tauri.byok.conf.json -- --locked
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item src-tauri/target/release/hackerai-desktop.exe src-tauri/target/release/HackerAI-BYOK.exe
+          Get-FileHash src-tauri/target/release/HackerAI-BYOK.exe -Algorithm SHA256 | Format-List
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HackerAI-BYOK-Windows-x64
+          path: |
+            packages/desktop/src-tauri/target/release/HackerAI-BYOK.exe
+            packages/desktop/src-tauri/target/release/bundle/nsis/*.exe
+            LICENSE
+          retention-days: 30
+          if-no-files-found: error
