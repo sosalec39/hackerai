@@ -37,6 +37,7 @@ struct Requests(Mutex<HashMap<String, oneshot::Sender<()>>>);
 enum StreamEvent {
     Start(bool),
     Bytes(Vec<u8>),
+    End,
 }
 
 fn endpoint(base: &str, operation: &str) -> Result<url::Url, String> {
@@ -137,6 +138,7 @@ async fn complete(
             if received > MAX_RESPONSE { return Err("Ответ API превышает 16 МБ".into()); }
             emit(StreamEvent::Bytes(chunk.to_vec()))?;
         }
+        emit(StreamEvent::End)?;
         Ok(())
     };
     tokio::select! {

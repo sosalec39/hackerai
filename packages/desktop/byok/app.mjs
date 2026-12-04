@@ -150,13 +150,22 @@ async function submit(event) {
   render(); const bodyNode = $('messages').lastElementChild.querySelector('.body');
   const parser = new CompletionStream(fullText => { answer.content = fullText; bodyNode.textContent = fullText; $('messages').scrollTop = $('messages').scrollHeight; });
   const channel = new window.__TAURI__.core.Channel(); let parseError = null;
+  let finishDelivery;
+  const delivered = new Promise(resolve => { finishDelivery = resolve; });
+  let deliveryTimer;
   channel.onmessage = event => {
+    if (event.kind === 'end') { finishDelivery(); return; }
     if (parseError) return;
     try { parser.event(event); }
     catch (error) { parseError = error; invoke('byok_cancel', { requestId: run.id }).catch(() => {}); }
   };
   try {
     await invoke('byok_chat', { settings: { ...settings }, body, requestId: run.id, onEvent: channel });
+    // Large Tauri channel payloads can be fetched asynchronously after invoke
+    // resolves. Wait for the ordered end marker before parsing final EOF.
+    await Promise.race([delivered, new Promise((_, reject) => {
+      deliveryTimer = setTimeout(() => reject(new Error('Не доставлен конец ответа API')), 10000);
+    })]);
     if (parseError) throw parseError;
     if (run.stopped) throw new Error('Запрос остановлен');
     parser.end();
@@ -165,6 +174,7 @@ async function submit(event) {
     $('status').textContent = run.stopped ? 'Ответ остановлен. Неполный ответ не отправляется в следующие запросы.' : safeError(parseError || error);
     if (!answer.content) answer.content = run.stopped ? 'Ответ остановлен.' : 'Ответ не получен. Проверь настройки API и повтори сообщение.';
   } finally {
+    clearTimeout(deliveryTimer);
     running = null; $('send').disabled = false; $('stop').hidden = true; $('settings-button').disabled = false;
     saveHistory(); render(); $('input').focus();
   }
