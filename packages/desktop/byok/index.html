@@ -1,30 +1,145 @@
 <!doctype html>
 <html lang="ru">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>HackerAI BYOK</title><link rel="stylesheet" href="style.css"></head>
-<body>
-  <aside>
-    <div class="brand"><span class="brand-icon">H</span><strong>HackerAI <small>BYOK</small></strong></div>
-    <button id="new-chat" class="new">＋ Новый чат</button>
-    <div class="caption">НА ЭТОМ КОМПЬЮТЕРЕ</div>
-    <nav id="history" aria-label="История чатов"></nav>
-    <div class="aside-bottom"><span class="local-dot"></span> Свой API · локальная история<button id="settings-button">⚙ Настройки API</button></div>
-  </aside>
-  <main>
-    <header><div><strong>Личный workspace</strong><span class="badge">Standalone</span></div><div class="header-right"><span id="model-badge">Модель не выбрана</span><button id="export-chat" title="Экспортировать чат">Экспорт</button></div></header>
-    <div id="status" role="status" aria-live="polite"></div>
-    <section id="messages" aria-label="Сообщения">
-      <div id="welcome"><span class="hero-icon">H</span><h1>Твой API. Твой HackerAI.</h1><p>Подключи OpenAI-совместимый endpoint и начни диалог.<br>Без аккаунта и серверов HackerAI.</p><button id="connect" class="primary">Подключить свой API</button><div class="welcome-notes">Ask · потоковые ответы · системный промпт · история чатов</div></div>
-    </section>
-    <form id="composer"><div id="attachment-label"></div><textarea id="input" rows="3" placeholder="Напиши сообщение…" aria-label="Сообщение"></textarea><div class="composer-footer"><div><label class="attach" for="attachment">＋ Текстовый файл</label><input id="attachment" type="file" accept=".txt,.md,.json,.csv,.log,.py,.js,.ts,.c,.cpp,.h,.rs,.html,.css,.xml,.yaml,.yml" hidden><span class="ask-label">Ask</span></div><button id="stop" type="button" hidden>Остановить</button><button id="send" class="primary" type="submit">Отправить ↑</button></div></form>
-    <footer>Enter — отправить · Shift+Enter — новая строка · запросы идут только к выбранному API</footer>
-  </main>
-  <dialog id="settings"><form method="dialog" id="settings-form"><div class="dialog-header"><div><h2>Подключение API</h2><p>OpenAI-совместимый Chat Completions</p></div><button id="close-settings" type="button" aria-label="Закрыть">✕</button></div>
-    <label for="base-url">API Base URL</label><input id="base-url" type="url" placeholder="https://api.example.com/v1" required spellcheck="false"><small>Можно указать /v1 или полный путь /chat/completions. Для Ollama: http://localhost:11434/v1</small>
-    <label for="api-key">API-ключ</label><div class="key-row"><input id="api-key" type="password" placeholder="sk-… (для локального API может быть пустым)" autocomplete="off" spellcheck="false"><button id="show-key" type="button">Показать</button></div><small>Ключ сохраняется через Windows DPAPI для текущего пользователя.</small>
-    <label for="model">ID модели</label><div class="key-row"><input id="model" list="models" placeholder="Точный ID модели у твоего провайдера" required spellcheck="false"><datalist id="models"></datalist><button id="load-models" type="button">Загрузить модели</button></div>
-    <label for="system-prompt">Системный промпт</label><textarea id="system-prompt" rows="6"></textarea><div class="prompt-actions"><button id="default-prompt" type="button">Базовый HackerAI</button><label class="attach" for="prompt-file">Загрузить .txt</label><input id="prompt-file" type="file" accept=".txt,.md" hidden></div>
-    <label class="checkbox"><input id="stream" type="checkbox" checked> Потоковый ответ (SSE)</label>
-    <div id="settings-status" role="status"></div><div class="dialog-footer"><span>Ключ не попадает в историю чатов</span><button type="submit" class="primary">Сохранить</button></div>
-  </form></dialog>
-  <script type="module" src="app.mjs"></script>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HackerAI BYOK</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <aside>
+      <div class="brand">
+        <span class="brand-icon">H</span
+        ><strong>HackerAI <small>BYOK</small></strong>
+      </div>
+      <button id="new-chat" class="new">＋ Новый чат</button>
+      <div class="caption">НА ЭТОМ КОМПЬЮТЕРЕ</div>
+      <nav id="history" aria-label="История чатов"></nav>
+      <div class="aside-bottom">
+        <span class="local-dot"></span> Свой API · локальная история<button
+          id="settings-button"
+        >
+          ⚙ Настройки API
+        </button>
+      </div>
+    </aside>
+    <main>
+      <header>
+        <div>
+          <strong>Личный workspace</strong><span class="badge">Standalone</span>
+        </div>
+        <div class="header-right">
+          <span id="model-badge">Модель не выбрана</span
+          ><button id="export-chat" title="Экспортировать чат">Экспорт</button>
+        </div>
+      </header>
+      <div id="status" role="status" aria-live="polite"></div>
+      <section id="messages" aria-label="Сообщения">
+        <div id="welcome">
+          <span class="hero-icon">H</span>
+          <h1>Твой API. Твой HackerAI.</h1>
+          <p>
+            Подключи OpenAI-совместимый endpoint и начни диалог.<br />Без
+            аккаунта и серверов HackerAI.
+          </p>
+          <button id="connect" class="primary">Подключить свой API</button>
+          <div class="welcome-notes">
+            Ask · потоковые ответы · системный промпт · история чатов
+          </div>
+        </div>
+      </section>
+      <form id="composer">
+        <div id="attachment-label"></div>
+        <textarea
+          id="input"
+          rows="3"
+          placeholder="Напиши сообщение…"
+          aria-label="Сообщение"
+        ></textarea>
+        <div class="composer-footer">
+          <div>
+            <label class="attach" for="attachment">＋ Текстовый файл</label
+            ><input
+              id="attachment"
+              type="file"
+              accept=".txt,.md,.json,.csv,.log,.py,.js,.ts,.c,.cpp,.h,.rs,.html,.css,.xml,.yaml,.yml"
+              hidden
+            /><span class="ask-label">Ask</span>
+          </div>
+          <button id="stop" type="button" hidden>Остановить</button
+          ><button id="send" class="primary" type="submit">Отправить ↑</button>
+        </div>
+      </form>
+      <footer>
+        Enter — отправить · Shift+Enter — новая строка · запросы идут только к
+        выбранному API
+      </footer>
+    </main>
+    <dialog id="settings">
+      <form method="dialog" id="settings-form">
+        <div class="dialog-header">
+          <div>
+            <h2>Подключение API</h2>
+            <p>OpenAI-совместимый Chat Completions</p>
+          </div>
+          <button id="close-settings" type="button" aria-label="Закрыть">
+            ✕
+          </button>
+        </div>
+        <label for="base-url">API Base URL</label
+        ><input
+          id="base-url"
+          type="url"
+          placeholder="https://api.example.com/v1"
+          required
+          spellcheck="false"
+        /><small
+          >Можно указать /v1 или полный путь /chat/completions. Для Ollama:
+          http://localhost:11434/v1</small
+        >
+        <label for="api-key">API-ключ</label>
+        <div class="key-row">
+          <input
+            id="api-key"
+            type="password"
+            placeholder="sk-… (для локального API может быть пустым)"
+            autocomplete="off"
+            spellcheck="false"
+          /><button id="show-key" type="button">Показать</button>
+        </div>
+        <small
+          >Ключ сохраняется через Windows DPAPI для текущего
+          пользователя.</small
+        >
+        <label for="model">ID модели</label>
+        <div class="key-row">
+          <input
+            id="model"
+            list="models"
+            placeholder="Точный ID модели у твоего провайдера"
+            required
+            spellcheck="false"
+          /><datalist id="models"></datalist
+          ><button id="load-models" type="button">Загрузить модели</button>
+        </div>
+        <label for="system-prompt">Системный промпт</label
+        ><textarea id="system-prompt" rows="6"></textarea>
+        <div class="prompt-actions">
+          <button id="default-prompt" type="button">Базовый HackerAI</button
+          ><label class="attach" for="prompt-file">Загрузить .txt</label
+          ><input id="prompt-file" type="file" accept=".txt,.md" hidden />
+        </div>
+        <label class="checkbox"
+          ><input id="stream" type="checkbox" checked /> Потоковый ответ
+          (SSE)</label
+        >
+        <div id="settings-status" role="status"></div>
+        <div class="dialog-footer">
+          <span>Ключ не попадает в историю чатов</span
+          ><button type="submit" class="primary">Сохранить</button>
+        </div>
+      </form>
+    </dialog>
+    <script type="module" src="app.mjs"></script>
+  </body>
+</html>

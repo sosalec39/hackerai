@@ -31,7 +31,12 @@ jobs:
           node --test packages/desktop/byok/api.test.mjs
       - name: Install isolated Tauri CLI
         shell: pwsh
-        run: npm install --prefix "$env:RUNNER_TEMP/byok-tools" --no-audit --no-fund @tauri-apps/cli@2.11.2
+        run: npm install --prefix "$env:RUNNER_TEMP/byok-tools" --no-audit --no-fund @tauri-apps/cli@2.11.2 playwright-core@1.65.1
+      - name: Test embedded UI and asynchronous IPC delivery
+        shell: pwsh
+        run: |
+          $env:PLAYWRIGHT_MODULE = "$env:RUNNER_TEMP/byok-tools/node_modules/playwright-core/index.mjs"
+          node packages/desktop/byok/ui.test.mjs
       - name: Test native API adapter and Windows key encryption
         working-directory: packages/desktop/src-tauri
         shell: pwsh
@@ -56,3 +61,9 @@ jobs:
             LICENSE
           retention-days: 30
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BYOK-UI-checks
+          path: .artifacts/byok-*.png
+          if-no-files-found: ignore

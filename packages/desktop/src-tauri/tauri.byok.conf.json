@@ -8,19 +8,29 @@
     "devUrl": null
   },
   "app": {
-    "windows": [{
-      "label": "main", "title": "HackerAI BYOK", "width": 1280, "height": 840,
-      "minWidth": 720, "minHeight": 540, "center": true, "theme": "Dark",
-      "dragDropEnabled": false
-    }],
+    "windows": [
+      {
+        "label": "main",
+        "title": "HackerAI BYOK",
+        "width": 1280,
+        "height": 840,
+        "minWidth": 720,
+        "minHeight": 540,
+        "center": true,
+        "theme": "Dark",
+        "dragDropEnabled": false
+      }
+    ],
     "security": {
       "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src ipc: http://ipc.localhost; object-src 'none'; frame-src 'none'; base-uri 'none'",
-      "capabilities": [{
-        "identifier": "byok-local",
-        "description": "Embedded standalone frontend only; no hosted origins",
-        "windows": ["main"],
-        "permissions": ["core:default", "allow-byok-api"]
-      }]
+      "capabilities": [
+        {
+          "identifier": "byok-local",
+          "description": "Embedded standalone frontend only; no hosted origins",
+          "windows": ["main"],
+          "permissions": ["core:default", "allow-byok-api"]
+        }
+      ]
     }
   },
   "bundle": {
